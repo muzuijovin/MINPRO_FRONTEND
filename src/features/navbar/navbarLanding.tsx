@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { FiChevronDown, FiMenu } from "react-icons/fi";
 import { BrandLogo } from "@/components/layout/brandLogo";
 import { useCategoryTree } from "@/features/categories/hooks/useCategoryTree";
@@ -45,7 +45,10 @@ function Dropdown({ label, items }: { label: string; items: NavLink[] }) {
   );
 }
 
-// isi menu kategori: parent -> children (sub category), dipakai di dropdown desktop & menu mobile
+const subscribeToHydration = () => () => {};
+
+// isi menu kategori: parent -> children (sub category),
+// dipakai di dropdown desktop & menu mobile
 function CategoryMenuItems({
   categories,
   isLoading,
@@ -55,7 +58,13 @@ function CategoryMenuItems({
   isLoading: boolean;
   isError: boolean;
 }) {
-  if (isLoading)
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
+
+  if (!isHydrated || isLoading)
     return (
       <li className="px-3 py-2">
         <span className="loading loading-spinner loading-xs" />
@@ -64,19 +73,27 @@ function CategoryMenuItems({
 
   if (isError)
     return (
-      <li className="px-3 py-2 text-xs text-red-500">Gagal memuat kategori</li>
+      <li className="px-3 py-2 text-xs text-red-500">
+        Gagal memuat kategori
+      </li>
     );
 
   if (!categories.length)
     return (
-      <li className="px-3 py-2 text-xs text-gray-400">Belum ada kategori</li>
+      <li className="px-3 py-2 text-xs text-gray-400">
+        Belum ada kategori
+      </li>
     );
 
   return categories.map((parent) => (
     <li key={parent.id}>
-      <Link href={categoryHref(parent.slug)} className="text-sm text-secondary hover:bg-slate-200">
+      <Link
+        href={categoryHref(parent.slug)}
+        className="text-sm text-secondary hover:bg-slate-200"
+      >
         {parent.name}
       </Link>
+
       {parent.children.length > 0 && (
         <ul>
           {parent.children.map((child) => (
