@@ -134,6 +134,7 @@ export default function CustomerCouponsPage() {
               const isExpired = new Date(coupon.endAt).getTime() <= now;
 
               const isStarted = new Date(coupon.startAt).getTime() <= now;
+              const isUsed = coupon.quota === 0;
 
               const isAvailable =
                 coupon.isActive && isStarted && !isExpired && coupon.quota > 0;
@@ -160,18 +161,22 @@ export default function CustomerCouponsPage() {
 
                     <span
                       className={`px-3 py-1 rounded-full font-sans font-semibold text-[10px] leading-4 ${
-                        isExpired
-                          ? 'bg-[#FEE2E2] text-[#DC2626]'
-                          : isAvailable
-                            ? 'bg-[#DCFCE7] text-[#15803D]'
-                            : 'bg-[#EFF4FF] text-[#52688C]'
+                        isUsed
+                          ? 'bg-[#F3F4F6] text-[#6B7280]'
+                          : isExpired
+                            ? 'bg-[#FEE2E2] text-[#DC2626]'
+                            : isAvailable
+                              ? 'bg-[#DCFCE7] text-[#15803D]'
+                              : 'bg-[#EFF4FF] text-[#52688C]'
                       }`}
                     >
-                      {isExpired
-                        ? 'EXPIRED'
-                        : isAvailable
-                          ? 'ACTIVE'
-                          : 'INACTIVE'}
+                      {isUsed
+                        ? 'USED'
+                        : isExpired
+                          ? 'EXPIRED'
+                          : isAvailable
+                            ? 'ACTIVE'
+                            : 'INACTIVE'}
                     </span>
                   </div>
 
@@ -239,11 +244,13 @@ export default function CustomerCouponsPage() {
                                 : 'text-[#A6B2C8]'
                           }`}
                         >
-                          {isExpired
-                            ? 'Expired'
-                            : isAvailable
-                              ? `${coupon.quota} Use Left`
-                              : 'Unavailable'}
+                          {isUsed
+                            ? '0 Uses Left'
+                            : isExpired
+                              ? 'Expired'
+                              : isAvailable
+                                ? `${coupon.quota} Use Left`
+                                : 'Unavailable'}
                         </span>
                       </div>
                     </div>

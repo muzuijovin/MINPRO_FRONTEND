@@ -84,13 +84,7 @@ export default function CustomerReferralsPage() {
 
   const referralCode = user?.referralCode ?? '';
   const totalPoints = pointsData?.totalPoints;
-  const records = (pointsData?.pointLots ?? []).filter(
-    (pointLot) =>
-      pointLot.status === 'EXPIRED' ||
-      (pointLot.pointsRemaining > 0 &&
-        (pointLot.status === 'AVAILABLE' ||
-          pointLot.status === 'PARTIALLY_USED')),
-  );
+  const records = pointsData?.pointLots ?? [];
 
   const totalPages = Math.max(1, Math.ceil(records.length / 5));
   const currentPage = Math.min(page, totalPages);
@@ -319,7 +313,9 @@ export default function CustomerReferralsPage() {
                               ? 'bg-[#FEE2E2] text-[#DC2626]'
                               : pointLot.status === 'PARTIALLY_USED'
                                 ? 'bg-[#FEF3C7] text-[#D97706]'
-                                : 'bg-[#DCFCE7] text-[#15803D]'
+                                : pointLot.status === 'FULLY_USED'
+                                  ? 'bg-[#F3F4F6] text-[#6B7280]'
+                                  : 'bg-[#DCFCE7] text-[#15803D]'
                           }`}
                         >
                           {pointLot.status.replace(/_/g, ' ')}

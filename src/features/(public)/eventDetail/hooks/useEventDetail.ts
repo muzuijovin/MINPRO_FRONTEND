@@ -4,21 +4,24 @@ import { axiosInstance } from "@/lib/axios-instance.lib";
 import { ApiResponse } from "@/types/api-response.type";
 import { EventDetail } from "@/types/event.type";
 
-// GET /events/:slug -> detail event + organizer + voucher aktif + rating
+// GET /api/v1/events/:slug
 export function useEventDetail(slug: string) {
   return useQuery({
     queryKey: ["events", "detail", slug],
     queryFn: async () => {
       const res = await axiosInstance.get<ApiResponse<EventDetail>>(
-        `/events/${slug}`,
+        `/api/v1/events/${slug}`,
       );
+
       return res?.data?.data;
     },
-    // slug kosong (belum kebaca dari URL) -> jangan request dulu
+
+    // Slug kosong, jangan request dahulu
     enabled: !!slug,
-    // 404 = slug memang tidak ada, tidak perlu dicoba ulang.
-    // error lain (server baru bangun / koneksi putus) dicoba ulang maksimal 2x
-    retry: (failureCount, error) => !isNotFoundError(error) && failureCount < 2,
+
+    // Error 404 tidak perlu dicoba ulang
+    retry: (failureCount, error) =>
+      !isNotFoundError(error) && failureCount < 2,
   });
 }
 

@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
 import {
   createEventFormSchema,
   CreateEventFormInput,
   CreateEventFormValues,
-} from "@/features/validation/createEventSchema";
-import { useCategoryTree } from "@/features/categories/hooks/useCategoryTree";
-import { axiosInstance } from "@/lib/axios-instance.lib";
-import { toDateTimeLocal } from "@/lib/datetime.lib";
-import { ApiResponse } from "@/types/api-response.type";
-import { EventItem } from "@/types/event.type";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { AxiosError } from "axios";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo } from "react";
-import { useForm, useWatch } from "react-hook-form";
+} from '@/features/validation/createEventSchema';
+import { useCategoryTree } from '@/features/categories/hooks/useCategoryTree';
+import { axiosInstance } from '@/lib/axios-instance.lib';
+import { toDateTimeLocal } from '@/lib/datetime.lib';
+import { ApiResponse } from '@/types/api-response.type';
+import { EventItem } from '@/types/event.type';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useMemo } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import {
   FiCalendar,
   FiEdit3,
@@ -27,18 +27,18 @@ import {
   FiShield,
   FiTag,
   FiUploadCloud,
-} from "react-icons/fi";
+} from 'react-icons/fi';
 import {
   FORMAT_OPTIONS,
   LOCATION_OPTIONS,
   TYPE_PRICE_OPTIONS,
-} from "../../constants/createEventData";
-import { toast } from "react-toastify";
+} from '../../constants/createEventData';
+import { toast } from 'react-toastify';
 
 const inputCls =
-  "w-full rounded-lg border border-base-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30";
+  'w-full rounded-lg border border-base-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30';
 
-const errorCls = "mt-1 text-xs text-red-500";
+const errorCls = 'mt-1 text-xs text-red-500';
 
 function SectionCard({
   icon,
@@ -86,16 +86,16 @@ export function CreateEventTemplate() {
   } = useForm<CreateEventFormInput, unknown, CreateEventFormValues>({
     resolver: zodResolver(createEventFormSchema),
     defaultValues: {
-      title: "",
-      parentCategoryId: "",
-      categoryId: "",
-      format: "SPECTATOR",
-      venue: "",
-      location: "",
-      description: "",
-      startsAt: "",
-      endsAt: "",
-      typePrice: "PAID",
+      title: '',
+      parentCategoryId: '',
+      categoryId: '',
+      format: 'SPECTATOR',
+      venue: '',
+      location: '',
+      description: '',
+      startsAt: '',
+      endsAt: '',
+      typePrice: 'PAID',
       price: 0,
     },
   });
@@ -107,30 +107,31 @@ export function CreateEventTemplate() {
       const fd = new FormData();
       // organizerId tidak dikirim, BE ambil dari token di cookie (withCredentials)
       // parentCategoryId sengaja tidak dikirim, hanya dipakai di form
-      fd.append("categoryId", data?.categoryId);
-      fd.append("title", data?.title);
-      fd.append("description", data?.description);
-      fd.append("location", `${data?.venue}, ${data?.location}`);
-      fd.append("format", data?.format);
-      fd.append("typePrice", data?.typePrice);
-      fd.append("price", String(data?.typePrice === "FREE" ? 0 : data?.price));
-      fd.append("quota", String(data?.quota));
-      fd.append("startsAt", new Date(data?.startsAt).toISOString());
-      fd.append("endsAt", new Date(data?.endsAt).toISOString());
+      fd.append('categoryId', data?.categoryId);
+      fd.append('title', data?.title);
+      fd.append('description', data?.description);
+      fd.append('location', `${data?.venue}, ${data?.location}`);
+      fd.append('format', data?.format);
+      fd.append('typePrice', data?.typePrice);
+      fd.append('price', String(data?.typePrice === 'FREE' ? 0 : data?.price));
+      fd.append('quota', String(data?.quota));
+      fd.append('startsAt', new Date(data?.startsAt).toISOString());
+      fd.append('endsAt', new Date(data?.endsAt).toISOString());
       // nama field harus sama dengan route backend: { name: "coverImage" }
-      fd.append("coverImage", data?.coverImage[0]);
+      fd.append('coverImage', data?.coverImage[0]);
 
       const res = await axiosInstance.post<ApiResponse<EventItem>>(
-        "/events",
+        '/api/v1/events',
         fd,
       );
       return res?.data?.data;
     },
     onSuccess(event) {
-      toast.success("Event berhasil dibuat!");
+      toast.success('Event berhasil dibuat!');
       reset();
-      // lanjut ke step opsional: bikin voucher untuk event yang baru dibuat
-      router.push(`/organizer/events/create/createVoucher?slug=${event?.slug}`);
+      router.push(
+        `/organizer-preview/events/create/createVoucher?slug=${event?.slug}`,
+      );
     },
     onError(error) {
       if (error instanceof AxiosError) {
@@ -139,7 +140,7 @@ export function CreateEventTemplate() {
     },
   });
 
-  const parentCategoryId = useWatch({ control, name: "parentCategoryId" });
+  const parentCategoryId = useWatch({ control, name: 'parentCategoryId' });
   const selectedParent = categories.find((c) => c.id === parentCategoryId);
   // parent tanpa subkategori -> parent itu sendiri yang dipakai sebagai categoryId
   const subCategories = selectedParent
@@ -149,22 +150,22 @@ export function CreateEventTemplate() {
     : [];
 
   const handleChangeParent = () => {
-    setValue("categoryId", "");
+    setValue('categoryId', '');
   };
 
-  const typePrice = useWatch({ control, name: "typePrice" });
-  const isFree = typePrice === "FREE";
+  const typePrice = useWatch({ control, name: 'typePrice' });
+  const isFree = typePrice === 'FREE';
 
-  const coverImage = useWatch({ control, name: "coverImage" });
+  const coverImage = useWatch({ control, name: 'coverImage' });
   const coverFile = coverImage?.[0];
   const previewUrl = useMemo(
     () => (coverFile ? URL.createObjectURL(coverFile) : null),
     [coverFile],
   );
 
-  const title = useWatch({ control, name: "title" });
+  const title = useWatch({ control, name: 'title' });
   // waktu selesai tidak boleh sebelum waktu mulai
-  const startsAt = useWatch({ control, name: "startsAt" });
+  const startsAt = useWatch({ control, name: 'startsAt' });
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
@@ -182,7 +183,6 @@ export function CreateEventTemplate() {
           </li>
         </ul>
       </div>
-
 
       <h1 className="text-2xl font-bold sm:text-3xl">
         Buat Event Olahraga Baru
@@ -215,7 +215,7 @@ export function CreateEventTemplate() {
               id="title"
               className={inputCls}
               placeholder="Contoh: Jakarta Sunset 10K Championship 2025"
-              {...register("title")}
+              {...register('title')}
             />
             <div className="mt-1 flex justify-between text-xs text-secondary/50">
               <span>
@@ -244,7 +244,7 @@ export function CreateEventTemplate() {
                       type="radio"
                       value={category.id}
                       className="peer sr-only"
-                      {...register("parentCategoryId", {
+                      {...register('parentCategoryId', {
                         onChange: handleChangeParent,
                       })}
                     />
@@ -269,12 +269,12 @@ export function CreateEventTemplate() {
               <select
                 id="categoryId"
                 className={inputCls}
-                {...register("categoryId")}
+                {...register('categoryId')}
               >
                 <option value="">
                   {!parentCategoryId
-                    ? "Pilih kategori utama dulu"
-                    : "Pilih subkategori"}
+                    ? 'Pilih kategori utama dulu'
+                    : 'Pilih subkategori'}
                 </option>
                 {subCategories.map((category) => (
                   <option key={category.id} value={category.id}>
@@ -294,7 +294,7 @@ export function CreateEventTemplate() {
                       type="radio"
                       value={option.value}
                       className="peer sr-only"
-                      {...register("format")}
+                      {...register('format')}
                     />
                     <span className="block cursor-pointer rounded-md py-2 text-center text-xs transition peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-white sm:text-sm">
                       {option.label}
@@ -319,7 +319,7 @@ export function CreateEventTemplate() {
                   id="venue"
                   className={`${inputCls} pl-9`}
                   placeholder="Contoh: Stadion Madya GBK, Senayan"
-                  {...register("venue")}
+                  {...register('venue')}
                 />
               </div>
               <p className={errorCls}>{errors.venue?.message}</p>
@@ -335,7 +335,7 @@ export function CreateEventTemplate() {
               <select
                 id="location"
                 className={inputCls}
-                {...register("location")}
+                {...register('location')}
               >
                 <option value="">Pilih kota</option>
                 {LOCATION_OPTIONS.map((city) => (
@@ -360,7 +360,7 @@ export function CreateEventTemplate() {
               rows={5}
               className={`${inputCls} resize-y`}
               placeholder="Ceritakan detail event, rute, fasilitas peserta, dll."
-              {...register("description")}
+              {...register('description')}
             />
             <p className={errorCls}>{errors.description?.message}</p>
           </div>
@@ -391,7 +391,7 @@ export function CreateEventTemplate() {
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp"
                 className="sr-only"
-                {...register("coverImage")}
+                {...register('coverImage')}
               />
             </label>
 
@@ -445,7 +445,7 @@ export function CreateEventTemplate() {
                 onFocus={(e) => {
                   e.currentTarget.min = toDateTimeLocal(new Date());
                 }}
-                {...register("startsAt")}
+                {...register('startsAt')}
               />
               <p className={errorCls}>{errors.startsAt?.message}</p>
             </div>
@@ -462,7 +462,7 @@ export function CreateEventTemplate() {
                 type="datetime-local"
                 min={startsAt || undefined}
                 className={inputCls}
-                {...register("endsAt")}
+                {...register('endsAt')}
               />
               <p className={errorCls}>{errors.endsAt?.message}</p>
             </div>
@@ -486,18 +486,18 @@ export function CreateEventTemplate() {
                   key={option.value}
                   className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
                     typePrice === option.value
-                      ? "border-primary bg-primary/5"
-                      : "border-base-300"
+                      ? 'border-primary bg-primary/5'
+                      : 'border-base-300'
                   }`}
                 >
                   <input
                     type="radio"
                     value={option.value}
                     className="radio radio-primary radio-sm mt-1"
-                    {...register("typePrice", {
+                    {...register('typePrice', {
                       // set harga 0 agar validasi lolos walau input harga disembunyikan
                       onChange: (e) => {
-                        if (e.target.value === "FREE") setValue("price", 0);
+                        if (e.target.value === 'FREE') setValue('price', 0);
                       },
                     })}
                   />
@@ -531,7 +531,7 @@ export function CreateEventTemplate() {
                     min={0}
                     className={`${inputCls} rounded-l-none`}
                     placeholder="250000"
-                    {...register("price", { valueAsNumber: true })}
+                    {...register('price', { valueAsNumber: true })}
                   />
                 </div>
                 <p className={errorCls}>{errors.price?.message}</p>
@@ -552,7 +552,7 @@ export function CreateEventTemplate() {
                   min={1}
                   className={`${inputCls} rounded-r-none`}
                   placeholder="500"
-                  {...register("quota", { valueAsNumber: true })}
+                  {...register('quota', { valueAsNumber: true })}
                 />
                 <span className="rounded-r-lg border border-l-0 border-base-300 bg-neutral px-3 py-2.5 text-sm">
                   Peserta
@@ -586,7 +586,7 @@ export function CreateEventTemplate() {
             className="btn btn-primary rounded-full"
           >
             <FiFlag />
-            {isSubmitting ? "Menyimpan..." : "Publikasikan Event Olahraga"}
+            {isSubmitting ? 'Menyimpan...' : 'Publikasikan Event Olahraga'}
           </button>
         </div>
       </form>

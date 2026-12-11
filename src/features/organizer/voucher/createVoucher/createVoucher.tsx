@@ -1,38 +1,38 @@
-"use client";
+'use client';
 
 import {
   createVoucherFormSchema,
   CreateVoucherFormValues,
   VOUCHER_CODE_MAX,
-} from "@/features/validation/createVoucherSchema";
-import { useEventDetail } from "@/features/(public)/eventDetail/hooks/useEventDetail";
-import { axiosInstance } from "@/lib/axios-instance.lib";
-import { toDateTimeLocal } from "@/lib/datetime.lib";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { AxiosError } from "axios";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
-import { FiCalendar, FiCheck, FiInfo, FiPercent, FiTag } from "react-icons/fi";
-import { toast } from "react-toastify";
+} from '@/features/validation/createVoucherSchema';
+import { useEventDetail } from '@/features/(public)/eventDetail/hooks/useEventDetail';
+import { axiosInstance } from '@/lib/axios-instance.lib';
+import { toDateTimeLocal } from '@/lib/datetime.lib';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useForm, useWatch } from 'react-hook-form';
+import { FiCalendar, FiCheck, FiInfo, FiPercent, FiTag } from 'react-icons/fi';
+import { toast } from 'react-toastify';
 
 const inputCls =
-  "w-full rounded-lg border border-base-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30";
+  'w-full rounded-lg border border-base-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30';
 
-const errorCls = "mt-1 text-xs text-red-500";
+const errorCls = 'mt-1 text-xs text-red-500';
 
 function formatDateTime(value: string | null) {
-  if (!value) return "-";
-  return new Date(value).toLocaleString("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
+  if (!value) return '-';
+  return new Date(value).toLocaleString('id-ID', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
   });
 }
 
 export function CreateVoucherSection() {
   // slug dikirim dari halaman create event setelah event berhasil dibuat
-  const slug = useSearchParams().get("slug") ?? "";
+  const slug = useSearchParams().get('slug') ?? '';
   const { data: event, isLoading, isError } = useEventDetail(slug);
 
   const {
@@ -45,16 +45,16 @@ export function CreateVoucherSection() {
   } = useForm<CreateVoucherFormValues>({
     resolver: zodResolver(createVoucherFormSchema),
     defaultValues: {
-      code: "",
-      startAt: "",
-      endAt: "",
+      code: '',
+      startAt: '',
+      endAt: '',
     },
   });
 
   // mutateAsync supaya handleSubmit menunggu request -> isSubmitting tetap true
   const { mutateAsync: createVoucherMutation } = useMutation({
     mutationFn: async (data: CreateVoucherFormValues) => {
-      await axiosInstance.post("/vouchers", {
+      await axiosInstance.post('/api/v1/vouchers', {
         eventId: event?.id,
         code: data?.code,
         discountPercentage: data?.discountPercentage,
@@ -75,10 +75,10 @@ export function CreateVoucherSection() {
     },
   });
 
-  const code = useWatch({ control, name: "code" });
+  const code = useWatch({ control, name: 'code' });
 
   // register code dibungkus supaya input otomatis uppercase & karakter selain A-Z, 0-9, - dibuang
-  const codeField = register("code");
+  const codeField = register('code');
 
   if (!slug || isError) {
     return (
@@ -139,8 +139,8 @@ export function CreateVoucherSection() {
         onSubmit={handleSubmit(async (data) => {
           // voucher tidak boleh berlaku setelah event selesai (sama dengan backend)
           if (event?.endsAt && new Date(data.endAt) > new Date(event.endsAt)) {
-            setError("endAt", {
-              message: "Voucher tidak boleh berakhir setelah event selesai",
+            setError('endAt', {
+              message: 'Voucher tidak boleh berakhir setelah event selesai',
             });
             return;
           }
@@ -179,7 +179,7 @@ export function CreateVoucherSection() {
               onChange={(e) => {
                 e.target.value = e.target.value
                   .toUpperCase()
-                  .replace(/[^A-Z0-9-]/g, "");
+                  .replace(/[^A-Z0-9-]/g, '');
                 codeField.onChange(e);
               }}
             />
@@ -210,7 +210,7 @@ export function CreateVoucherSection() {
                   max={100}
                   className={`${inputCls} rounded-r-none`}
                   placeholder="10"
-                  {...register("discountPercentage", { valueAsNumber: true })}
+                  {...register('discountPercentage', { valueAsNumber: true })}
                 />
                 <span className="flex items-center rounded-r-lg border border-l-0 border-base-300 bg-neutral px-3 text-sm">
                   <FiPercent />
@@ -233,7 +233,7 @@ export function CreateVoucherSection() {
                   min={1}
                   className={`${inputCls} rounded-r-none`}
                   placeholder="100"
-                  {...register("quota", { valueAsNumber: true })}
+                  {...register('quota', { valueAsNumber: true })}
                 />
                 <span className="rounded-r-lg border border-l-0 border-base-300 bg-neutral px-3 py-2.5 text-sm">
                   Kali
@@ -249,7 +249,7 @@ export function CreateVoucherSection() {
                 htmlFor="startAt"
                 className="mb-1.5 flex items-center gap-1.5 text-sm font-medium"
               >
-                <FiCalendar /> Berlaku Mulai{" "}
+                <FiCalendar /> Berlaku Mulai{' '}
                 <span className="text-red-500">*</span>
               </label>
               <input
@@ -257,7 +257,7 @@ export function CreateVoucherSection() {
                 type="datetime-local"
                 max={eventEndsAt}
                 className={inputCls}
-                {...register("startAt")}
+                {...register('startAt')}
               />
               <p className={errorCls}>{errors.startAt?.message}</p>
             </div>
@@ -267,7 +267,7 @@ export function CreateVoucherSection() {
                 htmlFor="endAt"
                 className="mb-1.5 flex items-center gap-1.5 text-sm font-medium"
               >
-                <FiCalendar /> Berlaku Sampai{" "}
+                <FiCalendar /> Berlaku Sampai{' '}
                 <span className="text-red-500">*</span>
               </label>
               <input
@@ -275,7 +275,7 @@ export function CreateVoucherSection() {
                 type="datetime-local"
                 max={eventEndsAt}
                 className={inputCls}
-                {...register("endAt")}
+                {...register('endAt')}
               />
               <p className={errorCls}>{errors.endAt?.message}</p>
             </div>
@@ -291,7 +291,10 @@ export function CreateVoucherSection() {
         </div>
 
         <div className="flex flex-col-reverse gap-3 border-t border-base-300 p-4 sm:flex-row sm:justify-end">
-          <Link href="/organizer-preview/events" className="btn btn-ghost rounded-full">
+          <Link
+            href="/organizer-preview/events"
+            className="btn btn-ghost rounded-full"
+          >
             Selesai / Lewati
           </Link>
           <button
@@ -300,7 +303,7 @@ export function CreateVoucherSection() {
             className="btn btn-primary rounded-full"
           >
             <FiCheck />
-            {isSubmitting ? "Menyimpan..." : "Simpan Voucher"}
+            {isSubmitting ? 'Menyimpan...' : 'Simpan Voucher'}
           </button>
         </div>
       </form>

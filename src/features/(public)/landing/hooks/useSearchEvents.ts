@@ -5,26 +5,37 @@ import { EventItem } from "@/types/event.type";
 
 export const MIN_SEARCH_LENGTH = 2;
 
-// suggestion search bar hero: GET /events?search=&location=
-// keyword nya sudah di-debounce dari komponen, jadi request baru jalan setelah user berhenti mengetik
-export function useSearchEvents(keyword: string, location: string, limit = 5) {
+// Suggestion search bar hero: GET /api/v1/events?search=&location=
+// Keyword sudah di-debounce dari komponen,
+// jadi request baru jalan setelah user berhenti mengetik.
+export function useSearchEvents(
+  keyword: string,
+  location: string,
+  limit = 5
+) {
   const search = keyword.trim();
 
   return useQuery({
     queryKey: ["events", "search", search, location, limit],
     queryFn: async () => {
-      const res = await axiosInstance.get<ApiResponse<EventItem[]>>("/events", {
-        params: {
-          search,
-          location: location || undefined,
-          limit,
-          time: "upcoming",
-        },
-      });
+      const res = await axiosInstance.get<ApiResponse<EventItem[]>>(
+        "/api/v1/events",
+        {
+          params: {
+            search,
+            location: location || undefined,
+            limit,
+            time: "upcoming",
+          },
+        }
+      );
+
       return res?.data?.data;
     },
     enabled: search.length >= MIN_SEARCH_LENGTH,
-    // hasil keyword sebelumnya tetap tampil selama keyword baru masih loading
+
+    // Hasil keyword sebelumnya tetap tampil selama
+    // keyword baru masih loading.
     placeholderData: (previous) => previous,
   });
 }
